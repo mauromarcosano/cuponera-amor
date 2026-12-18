@@ -1,128 +1,288 @@
 <div class="container">
-  <header>
-    <h1>Feliz 1er Mes <br>Mi Amor❤️</h1>
+  <header class="hero-header">
+    <h1>
+      Feliz
+      <span class="crossed-wrap">
+        <span class="crossed">{{ textos.tituloTachado }}</span>
+        <span class="hand-correction">{{ textos.tituloNuevo }}</span>
+      </span>
+      <br />
+      {{ textos.tituloLinea2 }}
+    </h1>
+
     <div class="profile-pic-container">
-      <img src="img/1.jpeg" alt="Nosotros" class="profile-pic">
+      <img src="img/1.jpeg" alt="Nosotros" class="profile-pic" />
     </div>
-    <p>Cuponera de cosas para que hagamos juntitos <br> exclusiva para Luli (mi pecosa)</p>
+
+    <p class="hero-subtitle">
+      {{ textos.subtitulo }}
+    </p>
+
+    <div class="counter-card">
+      <div class="counter-grid">
+        <div class="counter-item">
+          <span class="counter-num">{{ daysTogether }}</span>
+          <span class="counter-unit">días</span>
+        </div>
+        <span class="counter-sep">:</span>
+        <div class="counter-item">
+          <span class="counter-num">{{ hoursTogether }}</span>
+          <span class="counter-unit">hs</span>
+        </div>
+        <span class="counter-sep">:</span>
+        <div class="counter-item">
+          <span class="counter-num">{{ minsTogether }}</span>
+          <span class="counter-unit">min</span>
+        </div>
+        <span class="counter-sep">:</span>
+        <div class="counter-item">
+          <span class="counter-num">{{ secsTogether }}</span>
+          <span class="counter-unit">seg</span>
+        </div>
+      </div>
+      <div class="counter-sticker">{{ textos.contadorTexto }}</div>
+    </div>
   </header>
 
-  <div class="surprise-container">
-    
+  <section class="surprise-section">
+    <div class="section-heading">
+      <h2>{{ textos.sorpresaTitulo }}</h2>
+    </div>
+
     @if (!surprise) {
-      <div 
-        class="card surprise-card mystery" 
-        (click)="openSurprise()"
-        [class.shaking]="isSpinning">
-        
-        <div class="icon">🎁</div>
-        <h3>{{ isSpinning ? 'Sorteando...' : 'Tu Regalo Sorpresa' }}</h3>
-        
-        @if (!isSpinning) {
-          <p>Tocá para descubrir qué te ganaste hoy.</p>
-        } @else {
-          <p>🤞 Cruzá los dedos... 🤞</p>
-        }
+      <div class="mode-toggle" role="group" aria-label="Modo de sorteo">
+        <button
+          type="button"
+          class="toggle-pill"
+          [class.active]="surpriseMode === 'pipa'"
+          (click)="setSurpriseMode('pipa')">
+          🇧🇷 Pipa
+        </button>
+        <button
+          type="button"
+          class="toggle-pill"
+          [class.active]="surpriseMode === 'rosario'"
+          (click)="setSurpriseMode('rosario')">
+          🇦🇷 Rosario
+        </button>
       </div>
-    } 
-    
-    @else {
-  <div class="card surprise-card winner" [ngClass]="surprise.category">
-      
-      <div class="gif-container">
-          @if (currentGifUrl) {
-        <img [src]="currentGifUrl" alt="Gif reacción" class="gif-img">
-      } @else {
-        <div class="loading-gif">Cargando GIF...</div>
-      }
-      </div>
-
-      <h3>{{ surprise.emoji }} ¡Te ganaste!:</h3>
-      
-        @if (surprise.text.includes('COMODÍN')) {
-        <div class="comodin-selector">
-            <p>Comodin! Elegí vos el premio:</p>
-            <select (change)="onSurpriseChange($event)" class="custom-select">
-                <option selected disabled>-- Seleccioná una opción --</option>
-                @for (opt of surprisePool; track opt.text) {
-                    @if (!opt.text.includes('COMODÍN')) {
-                        <option [value]="opt.text">{{ opt.text }}</option>
-                    }
-                }
-            </select>
-        </div>
-    } @else {
-      <h2 class="prize-text">{{ surprise.text }}</h2>}
-      <p class="small">Sacale captura de pantalla para reclamarlo!</p>
-          <div class="next-spin-timer">
-            <small>Próximo cupon en:</small>
-          <div class="timer-badge">⏳ {{ surpriseTimeLeft }}</div>
-    </div>
-
-      <div class="disclaimer">
-        <p>* Si el plan no te gusta, convenceme para que te deje tirar devuelta 😉</p>
-      </div>
-    </div>
     }
 
-  </div>
+    <div class="surprise-container">
+      @if (!surprise) {
+        <div
+          class="card surprise-card mystery"
+          (click)="openSurprise()"
+          [class.shaking]="isSpinning">
+          <div class="icon">{{ surpriseMode === 'pipa' ? '🇧🇷' : '🇦🇷' }}</div>
+          <h3>{{ isSpinning ? 'Sorteando...' : 'Plan sorpresa' }}</h3>
 
-<hr class="divider">
-
-<div class="grid">
-  @for (coupon of coupons; track coupon.id) {
-    <div class="card" [class.redeemed]="coupon.isRedeemed">
-      <div class="icon">{{ coupon.emoji }}</div>
-      <h3>{{ coupon.title }}</h3>
-      <p>{{ coupon.description }}</p>
-  
-      @if (coupon.requiresInput && !coupon.isRedeemed) {
-          <textarea 
-              [(ngModel)]="coupon.userNote" 
-              placeholder="Escribí tu deseo acá..." 
-              class="wish-input"
-              rows="3"></textarea>
-      }
-      @if (coupon.requiresInput && coupon.isRedeemed) {
-          <p class="wish-locked">Pediste: <strong>"{{ coupon.userNote }}"</strong></p>
-      }
-  
-      <div class="status">
-          @if (coupon.cooldownHours) {
-              @if (timeLeftString) {
-                  <span class="btn-action disabled">Vuelve en {{ timeLeftString }}</span>
-              } @else {
-                  <span class="btn-action pulse" (click)="redeemCoupon(coupon.id)">
-                    ¡Pedir Antojo!
-                  </span>
-              }
-          } 
-          @else {
-              @if (!coupon.isRedeemed) {
-                  <span class="btn-action" (click)="redeemCoupon(coupon.id)">
-                    ¡Canjear!
-                  </span>
-              } @else {
-                  <span class="stamp">CANJEADO</span>
-              }
+          @if (!isSpinning) {
+            <p>Tocá para sortear</p>
+          } @else {
+            <p>🤞 Cruzá los dedos... 🤞</p>
           }
+        </div>
+      } @else {
+        <div class="card surprise-card winner" [ngClass]="surprise.category">
+          <div class="gif-container">
+            @if (currentGifUrl) {
+              <img [src]="currentGifUrl" alt="Gif reacción" class="gif-img" />
+            } @else {
+              <div class="loading-gif">Cargando GIF...</div>
+            }
+          </div>
+
+          <span class="category-chip" [ngClass]="surprise.category">
+            {{ surprise.category === 'pipa' ? '🇧🇷 Pipa' : surprise.category === 'cita' ? '🥂 Cita' : surprise.category === 'picante' ? '🔥 Picante' : '🛋️ Tranqui' }}
+          </span>
+
+          <h3>{{ surprise.emoji }} ¡Te ganaste!:</h3>
+
+          @if (surprise.text.includes('COMODÍN')) {
+            <div class="comodin-selector">
+              <p>¡Comodín! Elegí el plan:</p>
+              <select (change)="onSurpriseChange($event)" class="custom-select">
+                <option selected disabled>-- Elegí una opción --</option>
+                @for (opt of activeSurprisePool; track opt.text) {
+                  @if (!opt.text.includes('COMODÍN')) {
+                    <option [value]="opt.text">{{ opt.emoji }} {{ opt.text }}</option>
+                  }
+                }
+              </select>
+            </div>
+          } @else {
+            <h2 class="prize-text">{{ surprise.text }}</h2>
+          }
+
+          <p class="small">Sacale captura para reclamarlo 📸</p>
+
+          <div class="next-spin-timer">
+            <small>Próximo en:</small>
+            <div class="timer-badge">⏳ {{ surpriseTimeLeft || 'Listo' }}</div>
+          </div>
+
+          <div class="disclaimer">
+            <p>{{ textos.sorpresaDisclaimer }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section class="coupons-section">
+    <div class="section-heading">
+      <h2>{{ textos.cuponesTitulo }} <span class="count-pill">{{ redeemedCount }}/{{ coupons.length }}</span></h2>
+    </div>
+
+    <div class="filter-bar">
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="selectedCategory === 'todos'"
+        (click)="setCategory('todos')">
+        Todos ({{ coupons.length }})
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="selectedCategory === 'pipa'"
+        (click)="setCategory('pipa')">
+        🇧🇷 Pipa ({{ pipaCount }})
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="selectedCategory === 'rosario'"
+        (click)="setCategory('rosario')">
+        🇦🇷 Rosario ({{ rosarioCount }})
+      </button>
+    </div>
+
+    <div class="grid">
+      @for (coupon of filteredCoupons; track coupon.id) {
+        <article class="card ticket-card" [class.redeemed]="coupon.isRedeemed" [ngClass]="coupon.category">
+          @if (coupon.badge) {
+            <span class="ticket-badge" [ngClass]="coupon.category">{{ coupon.badge }}</span>
+          }
+
+          <div class="icon">{{ coupon.emoji }}</div>
+          <h3>{{ coupon.title }}</h3>
+          <p class="coupon-desc">{{ coupon.description }}</p>
+
+          @if (coupon.requiresInput && !coupon.isRedeemed) {
+            <textarea
+              [(ngModel)]="coupon.userNote"
+              placeholder="Escribí tu capricho acá..."
+              class="wish-input"
+              rows="2"></textarea>
+          }
+
+          @if (coupon.requiresInput && coupon.isRedeemed) {
+            <p class="wish-locked">Pediste: <strong>"{{ coupon.userNote }}"</strong></p>
+          }
+
+          @if (coupon.options?.length && !coupon.isRedeemed) {
+            <div class="genre-chips">
+              @for (opt of coupon.options; track opt) {
+                <button
+                  type="button"
+                  class="genre-chip"
+                  [class.selected]="coupon.userNote === opt"
+                  (click)="selectCouponOption(coupon, opt)">
+                  {{ opt }}
+                </button>
+              }
+            </div>
+          }
+
+          @if (coupon.options?.length && coupon.isRedeemed && coupon.userNote) {
+            <p class="wish-locked">Elegiste: <strong>"{{ coupon.userNote }}"</strong></p>
+          }
+
+          @if (coupon.terms) {
+            <p class="terms">{{ coupon.terms }}</p>
+          }
+
+          <div class="ticket-perforation"></div>
+
+          <div class="status">
+            @if (coupon.cooldownHours) {
+              @if (timeLeftString) {
+                <button type="button" class="btn-action disabled" disabled>
+                  ⏳ Vuelve en {{ timeLeftString }}
+                </button>
+              } @else {
+                <button type="button" class="btn-action pulse" (click)="redeemCoupon(coupon.id)">
+                  ¡Pedir ya!
+                </button>
+              }
+            } @else {
+              @if (!coupon.isRedeemed) {
+                <button type="button" class="btn-action" (click)="redeemCoupon(coupon.id)">
+                  ¡Canjear!
+                </button>
+              } @else {
+                <span class="stamp">CANJEADO ✓</span>
+              }
+            }
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <footer class="legal-footer">
+    <p>{{ textos.piePagina }}</p>
+    <button type="button" class="reset-btn" (click)="requestResetAll()">Reiniciar</button>
+  </footer>
+</div>
+
+@if (pendingCoupon) {
+  <div class="modal-backdrop" (click)="cancelRedeem()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-emoji">{{ pendingCoupon.emoji }}</div>
+      <h3>¿Canjear "{{ pendingCoupon.title }}"?</h3>
+      <p>Sacale captura o avisame y lo activamos.</p>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn secondary" (click)="cancelRedeem()">Todavía no</button>
+        <button type="button" class="modal-btn primary" (click)="confirmRedeem()">¡Canjear!</button>
       </div>
     </div>
-  }
-</div>
-</div>
+  </div>
+}
 
-<div class="area">
-    <ul class="circles">
-        <li><span>❤️</span></li>
-        <li><span>🖤</span></li>
-        <li><span>❤️</span></li>
-        <li><span>🤍</span></li>
-        <li><span>🖤</span></li>
-        <li><span>❤️</span></li>
-        <li><span>🤍</span></li>
-        <li><span>🖤</span></li>
-        <li><span>❤️</span></li>
-        <li><span>🤍</span></li>
-    </ul>
+@if (showResetConfirm) {
+  <div class="modal-backdrop" (click)="cancelResetAll()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-emoji">🔄</div>
+      <h3>¿Reiniciar cuponera?</h3>
+      <p>Vuelve todos los cupones y el sorteo a cero.</p>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn secondary" (click)="cancelResetAll()">Cancelar</button>
+        <button type="button" class="modal-btn primary" (click)="confirmResetAll()">Reiniciar</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toastMessage) {
+  <div class="toast-banner">{{ toastMessage }}</div>
+}
+
+<div class="area" aria-hidden="true">
+  <ul class="circles">
+    <li><span>❤️</span></li>
+    <li><span>🤍</span></li>
+    <li><span>🩷</span></li>
+    <li><span>🖤</span></li>
+    <li><span>❤️</span></li>
+    <li><span>🤍</span></li>
+    <li><span>🩷</span></li>
+    <li><span>❤️</span></li>
+    <li><span>🖤</span></li>
+    <li><span>🩷</span></li>
+  </ul>
 </div>
